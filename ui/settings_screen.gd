@@ -1337,8 +1337,12 @@ func _refresh_values(sync_window_mode: bool = false) -> void:
 			_fullscreen_sub_lbl.text = "Saved — turn off 'Embed Game' in Godot to toggle live."
 			_fullscreen_sub_lbl.add_theme_color_override("font_color", Color("#8a4b16"))
 		elif actual_fs:
-			var scr_sz := DisplayServer.screen_get_size(DisplayServer.window_get_current_screen()) if DisplayServer.get_name() != "headless" else Vector2i(1920, 1080)
-			_fullscreen_sub_lbl.text = "Active fullscreen (%dx%d). Press F11 or toggle OFF." % [scr_sz.x, scr_sz.y]
+			if OS.has_feature("web"):
+				var web_sz: Vector2i = sm.call("get_resolved_window_size", 0) as Vector2i if sm.has_method("get_resolved_window_size") else Vector2i(1280, 720)
+				_fullscreen_sub_lbl.text = "Active fullscreen (%dx%d). Press Esc or toggle OFF." % [web_sz.x, web_sz.y]
+			else:
+				var scr_sz := DisplayServer.screen_get_size(DisplayServer.window_get_current_screen()) if DisplayServer.get_name() != "headless" else Vector2i(1920, 1080)
+				_fullscreen_sub_lbl.text = "Active fullscreen (%dx%d). Press F11 or toggle OFF." % [scr_sz.x, scr_sz.y]
 			_fullscreen_sub_lbl.add_theme_color_override("font_color", COLOR_WALNUT_MID)
 		else:
 			_fullscreen_sub_lbl.text = "Switch between fullscreen and windowed view (F11)."

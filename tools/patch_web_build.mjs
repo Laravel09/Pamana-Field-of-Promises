@@ -106,11 +106,21 @@ const MOBILE_CSS_BLOCK = `
 html, body {
 	width: 100%;
 	height: 100%;
+	background-color: #0b160e;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	overscroll-behavior: none;
 	-webkit-user-select: none;
 	user-select: none;
 	-webkit-touch-callout: none;
 	-webkit-tap-highlight-color: transparent;
+}
+
+#canvas.pamana-windowed-frame {
+	border: 2px solid rgba(212, 161, 62, 0.62);
+	border-radius: 4px;
+	box-shadow: 0 12px 38px rgba(0, 0, 0, 0.72);
 }
 
 #pamana-rotate-overlay {
@@ -273,6 +283,104 @@ const MOBILE_DOM_AND_LOADER = `
 		<button id="pamana-fs-btn" type="button" aria-label="Toggle Fullscreen">&#x26F6; Fullscreen</button>
 
 		<script>
+// Responsive Web Display Settings controller (supports Auto full-window, 1x/1.5x/2x crisp 16:9 canvas scale, and Fullscreen).
+(function () {
+	const PRESETS = {
+		1: [640, 360],
+		2: [960, 540],
+		3: [1280, 720],
+	};
+	window.__pamanaWebScale = 0;
+
+	function getWebViewportSize(scaleId) {
+		const vw = Math.max(320, Math.floor(window.innerWidth || 640));
+		const vh = Math.max(180, Math.floor(window.innerHeight || 360));
+		const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+		if (inFs || !PRESETS[scaleId]) {
+			return [vw, vh, false];
+		}
+		const [tw, th] = PRESETS[scaleId];
+		const availW = Math.max(320, vw - 16);
+		const availH = Math.max(180, vh - 16);
+		if (tw <= availW && th <= availH) {
+			return [tw, th, true];
+		}
+		const k = Math.max(20, Math.min(Math.floor(availW / 16), Math.floor(availH / 9)));
+		return [k * 16, k * 9, true];
+	}
+
+	window.__pamanaIsWebScaleAvailable = function (scaleId) {
+		if (!PRESETS[scaleId] || scaleId <= 1) return true;
+		const [tw, th] = PRESETS[scaleId];
+		const availW = Math.floor((window.innerWidth || 640) - 16);
+		const availH = Math.floor((window.innerHeight || 360) - 16);
+		return tw <= availW && th <= availH;
+	};
+
+	window.__pamanaGetWebScaleSize = function (scaleId) {
+		const [w, h] = getWebViewportSize(scaleId);
+		return w + 'x' + h;
+	};
+
+	window.__pamanaApplyWebViewport = function (optScale) {
+		if (typeof optScale === 'number') {
+			window.__pamanaWebScale = optScale;
+		}
+		const canvas = document.getElementById('canvas');
+		if (!canvas) return;
+		const [w, h, framed] = getWebViewportSize(window.__pamanaWebScale);
+		const dpr = window.devicePixelRatio || 1;
+		canvas.style.position = 'relative';
+		canvas.style.width = w + 'px';
+		canvas.style.height = h + 'px';
+		canvas.width = Math.max(1, Math.floor(w * dpr));
+		canvas.height = Math.max(1, Math.floor(h * dpr));
+		if (framed) {
+			canvas.classList.add('pamana-windowed-frame');
+		} else {
+			canvas.classList.remove('pamana-windowed-frame');
+		}
+	};
+
+	window.__pamanaSetWebScale = function (scaleId) {
+		window.__pamanaApplyWebViewport(scaleId);
+		window.dispatchEvent(new Event('resize'));
+	};
+
+	window.__pamanaSetWebFullscreen = function (enable) {
+		const rootEl = document.documentElement;
+		const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+		if (enable && !inFs) {
+			const req = rootEl && (rootEl.requestFullscreen || rootEl.webkitRequestFullscreen);
+			if (req) {
+				Promise.resolve(req.call(rootEl)).then(function () {
+					window.__pamanaApplyWebViewport();
+				}).catch(function () {});
+			}
+		} else if (!enable && inFs) {
+			const ex = document.exitFullscreen || document.webkitExitFullscreen;
+			if (ex) {
+				Promise.resolve(ex.call(document)).then(function () {
+					window.__pamanaApplyWebViewport();
+				}).catch(function () {});
+			}
+		} else {
+			window.__pamanaApplyWebViewport();
+		}
+	};
+
+	window.addEventListener('resize', function () { window.__pamanaApplyWebViewport(); });
+	document.addEventListener('fullscreenchange', function () {
+		window.__pamanaApplyWebViewport();
+		window.dispatchEvent(new Event('resize'));
+	});
+	document.addEventListener('webkitfullscreenchange', function () {
+		window.__pamanaApplyWebViewport();
+		window.dispatchEvent(new Event('resize'));
+	});
+	window.__pamanaApplyWebViewport(0);
+}());
+
 // Clean Web Quit handler: attempts to close the browser tab, and falls back to a Heritage Goodbye screen (never freezes).
 window.__pamanaQuitWebGame = function () {
 	try {

@@ -78,6 +78,13 @@ func _apply_display_initial() -> void:
 		await get_tree().process_frame
 	if not is_inside_tree():
 		return
+	if OS.has_feature("web"):
+		# Browser security blocks programmatic fullscreen without a user gesture on page load;
+		# always sync actual browser fullscreen state and apply saved canvas scale cleanly.
+		fullscreen = is_window_actually_fullscreen()
+		_apply_web_window_scale()
+		display_applied.emit()
+		return
 	_refresh_decoration_metrics()
 	_apply_display()
 
@@ -238,6 +245,8 @@ func is_embedded_window() -> bool:
 func is_window_actually_fullscreen() -> bool:
 	if DisplayServer.get_name() == "headless" or is_embedded_window():
 		return fullscreen
+	if OS.has_feature("web"):
+		return bool(JavaScriptBridge.eval("!!(document.fullscreenElement || document.webkitFullscreenElement)"))
 	var mode := DisplayServer.window_get_mode()
 	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
 
@@ -444,11 +453,25 @@ func _refresh_decoration_metrics() -> void:
 		_cached_dec_top_left = Vector2i(dl, dt)
 
 
+func _apply_web_window_scale() -> void:
+	if not OS.has_feature("web"):
+		return
+	JavaScriptBridge.eval("window.__pamanaSetWebScale && window.__pamanaSetWebScale(%d)" % clampi(window_scale, 0, 3))
+
+
 func _apply_display() -> void:
 	# Guard against headless / null-display drivers cleanly
 	if DisplayServer.get_name() == "headless":
 		return
 	_apply_vsync()
+	if OS.has_feature("web"):
+		_pending_display_sync = false
+		var want_fs := "true" if fullscreen else "false"
+		JavaScriptBridge.eval("window.__pamanaSetWebFullscreen && window.__pamanaSetWebFullscreen(%s)" % want_fs)
+		if not fullscreen:
+			_apply_web_window_scale()
+		display_applied.emit()
+		return
 	# Godot 4.4+ Embedded Editor Game Window blocks mode/size/position changes;
 	# persist preference cleanly without spamming DisplayServer errors.
 	if is_embedded_window():
@@ -521,6 +544,9 @@ func is_window_scale_available(scale_id: int) -> bool:
 	var sc := clampi(scale_id, 0, 3)
 	if sc <= 1:
 		return true
+	if OS.has_feature("web"):
+		var avail: Variant = JavaScriptBridge.eval("window.__pamanaIsWebScaleAvailable ? window.__pamanaIsWebScaleAvailable(%d) : true" % sc)
+		return bool(avail)
 	var max_client := get_max_windowed_client_size()
 	var desired := get_nominal_window_size(sc)
 	return desired.x <= max_client.x and desired.y <= max_client.y
@@ -528,6 +554,16 @@ func is_window_scale_available(scale_id: int) -> bool:
 
 func get_resolved_window_size(scale_id: int = -1) -> Vector2i:
 	var sc := window_scale if scale_id < 0 else clampi(scale_id, 0, 3)
+	if OS.has_feature("web"):
+		var raw := str(JavaScriptBridge.eval("window.__pamanaGetWebScaleSize ? window.__pamanaGetWebScaleSize(%d) : '1280x720'" % sc))
+		var parts := raw.split("x")
+		if parts.size() == 2:
+			return Vector2i(maxi(320, int(parts[0])), maxi(180, int(parts[1])))
+		match sc:
+			1: return Vector2i(640, 360)
+			2: return Vector2i(960, 540)
+			3: return Vector2i(1280, 720)
+			_: return Vector2i(1280, 720)
 	if DisplayServer.get_name() == "headless":
 		match sc:
 			1: return Vector2i(640, 360)
@@ -575,6 +611,11 @@ func _apply_window_scale_deferred(token: int) -> void:
 
 func _apply_window_scale() -> void:
 	if DisplayServer.get_name() == "headless":
+		return
+	if OS.has_feature("web"):
+		if not fullscreen:
+			_apply_web_window_scale()
+		display_applied.emit()
 		return
 	if is_embedded_window():
 		_pending_display_sync = false
