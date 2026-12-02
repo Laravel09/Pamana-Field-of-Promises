@@ -49,11 +49,28 @@ var _cached_dec_top_left: Vector2i = Vector2i(8, 32)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_ensure_global_fallback_font()
 	_ensure_audio_buses()
 	load_settings()
 	_apply_audio()
 	_apply_vsync()
 	call_deferred("_apply_display_initial")
+
+
+func _ensure_global_fallback_font() -> void:
+	# Ensure Godot's built-in ThemeDB.fallback_font also resolves ₱, ▲, ▼, ►, ♦, ○, √, —, •
+	# on HTML5 Web builds (where OS system fallback fonts do not exist), preventing any hex tofu boxes.
+	var tf := ThemeDB.fallback_font
+	if not (tf is FontFile):
+		return
+	var fb := PamanaUITheme.load_font_resource("res://art/fonts/heritage_serif_peso_fallback.ttf")
+	if fb == null:
+		return
+	var arr: Array[Font] = []
+	arr.assign((tf as FontFile).fallbacks)
+	if not arr.has(fb):
+		arr.append(fb)
+		(tf as FontFile).fallbacks = arr
 
 
 func _apply_display_initial() -> void:

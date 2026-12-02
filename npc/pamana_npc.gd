@@ -179,10 +179,8 @@ func _ensure_nodes() -> void:
 		_badge_lbl.position = Vector2(-12, -52)
 		_badge_lbl.size = Vector2(24, 14)
 		_badge_lbl.z_index = 24
-		_badge_lbl.add_theme_font_size_override("font_size", 10)
-		_badge_lbl.add_theme_color_override("font_color", Color("#FFE27A"))
+		PamanaUITheme.apply_heritage_label(_badge_lbl, "bold", 10, Color("#FFE27A"), 3)
 		_badge_lbl.add_theme_color_override("font_outline_color", Color("#3A200E"))
-		_badge_lbl.add_theme_constant_override("outline_size", 3)
 		_badge_lbl.visible = false
 		add_child(_badge_lbl)
 

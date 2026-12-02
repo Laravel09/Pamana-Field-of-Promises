@@ -33,6 +33,24 @@ func _run() -> void:
 		_finish()
 		return
 
+	# 0. Global fallback font coverage (prevents ANY hex tofu boxes on HTML5 Web)
+	var tf := ThemeDB.fallback_font
+	_check(tf != null and tf.has_char(0x20B1), "ThemeDB.fallback_font resolves Peso glyph (₱)")
+	_check(tf != null and tf.has_char(0x25B2) and tf.has_char(0x25BC) and tf.has_char(0x25BA), "ThemeDB.fallback_font resolves arrow glyphs (▲▼►)")
+	_check(tf != null and tf.has_char(0x221A) and tf.has_char(0x00D7) and tf.has_char(0x2666) and tf.has_char(0x25CB), "ThemeDB.fallback_font resolves status glyphs (√×♦○)")
+
+	# 0b. In-game Pause Menu Quit routes to Main Menu (never freezes on Web)
+	var pm := PauseSettingsModal.new()
+	add_child(pm)
+	await get_tree().process_frame
+	var went_to_title := [false]
+	pm.return_to_title_requested.connect(func(): went_to_title[0] = true)
+	pm.open_pause()
+	pm._confirm_quit_game()
+	_check(went_to_title[0], "In-game Pause Menu Quit emits return_to_title_requested (goes to Main Menu)")
+	pm.queue_free()
+	await get_tree().process_frame
+
 	var orig_tc := str(sm.get("touch_controls"))
 	sm.set_setting("touch_controls", "auto", false)
 	_check(str(sm.get("touch_controls")) == "auto", "touch_controls defaults/sets to 'auto'")
