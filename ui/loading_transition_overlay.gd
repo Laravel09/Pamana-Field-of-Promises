@@ -184,33 +184,16 @@ func _ready() -> void:
 
 
 func _load_fonts() -> void:
-	var peso_fb := FontFile.new()
-	if peso_fb.load_dynamic_font(FONT_PESO_FALLBACK_PATH) != OK:
-		peso_fb = null
+	var peso_fb: FontFile = PamanaUITheme.load_font_resource(FONT_PESO_FALLBACK_PATH)
 
-	var f_reg := FontFile.new()
-	if f_reg.load_dynamic_font(FONT_REGULAR_PATH) == OK:
-		if peso_fb != null:
-			f_reg.fallbacks = [peso_fb]
-		_font_regular = f_reg
-	else:
-		_font_regular = ThemeDB.fallback_font
+	var f_reg := PamanaUITheme.load_font_resource(FONT_REGULAR_PATH, peso_fb)
+	_font_regular = f_reg if f_reg != null else ThemeDB.fallback_font
 
-	var f_bold := FontFile.new()
-	if f_bold.load_dynamic_font(FONT_BOLD_PATH) == OK:
-		if peso_fb != null:
-			f_bold.fallbacks = [peso_fb]
-		_font_bold = f_bold
-	else:
-		_font_bold = _font_regular
+	var f_bold := PamanaUITheme.load_font_resource(FONT_BOLD_PATH, peso_fb)
+	_font_bold = f_bold if f_bold != null else _font_regular
 
-	var f_ital := FontFile.new()
-	if f_ital.load_dynamic_font(FONT_ITALIC_PATH) == OK:
-		if peso_fb != null:
-			f_ital.fallbacks = [peso_fb]
-		_font_italic = f_ital
-	else:
-		_font_italic = _font_regular
+	var f_ital := PamanaUITheme.load_font_resource(FONT_ITALIC_PATH, peso_fb)
+	_font_italic = f_ital if f_ital != null else _font_regular
 
 
 func _preload_frames() -> void:

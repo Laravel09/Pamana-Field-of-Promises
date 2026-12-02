@@ -89,21 +89,15 @@ static func is_any_dialogue_active() -> bool:
 
 
 func _load_fonts() -> void:
-	var fb := FontFile.new()
-	if fb.load_dynamic_font(FONT_PESO_FALLBACK_PATH) != OK:
-		fb = null
+	var fb: FontFile = PamanaUITheme.load_font_resource(FONT_PESO_FALLBACK_PATH)
 	_font_regular = _load_font_with_fallback(FONT_REGULAR_PATH, fb)
 	_font_bold = _load_font_with_fallback(FONT_BOLD_PATH, fb)
 	_font_italic = _load_font_with_fallback(FONT_ITALIC_PATH, fb)
 
 
 func _load_font_with_fallback(path: String, fallback: Font) -> Font:
-	var f := FontFile.new()
-	if f.load_dynamic_font(path) == OK:
-		if fallback != null:
-			f.fallbacks = [fallback]
-		return f
-	return ThemeDB.fallback_font
+	var f := PamanaUITheme.load_font_resource(path, fallback)
+	return f if f != null else ThemeDB.fallback_font
 
 
 func _make_choice_style(bg: Color, border: Color, border_w: int = 1) -> StyleBoxFlat:

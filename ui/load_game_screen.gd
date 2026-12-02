@@ -127,18 +127,12 @@ func _load_tex(fname: String) -> Texture2D:
 
 
 func _load_font_with_fallback(path: String, peso_fallback: FontFile) -> Font:
-	var f := FontFile.new()
-	if f.load_dynamic_font(path) == OK:
-		if peso_fallback != null:
-			f.fallbacks = [peso_fallback]
-		return f
-	return ThemeDB.fallback_font
+	var f := PamanaUITheme.load_font_resource(path, peso_fallback)
+	return f if f != null else ThemeDB.fallback_font
 
 
 func _load_assets() -> void:
-	var peso_fb := FontFile.new()
-	if peso_fb.load_dynamic_font(FONT_DIR + "heritage_serif_peso_fallback.ttf") != OK:
-		peso_fb = null
+	var peso_fb: FontFile = PamanaUITheme.load_font_resource(FONT_DIR + "heritage_serif_peso_fallback.ttf")
 	_font_regular = _load_font_with_fallback(FONT_DIR + "heritage_serif_regular.ttf", peso_fb)
 	_font_bold = _load_font_with_fallback(FONT_DIR + "heritage_serif_bold.ttf", peso_fb)
 	_font_italic = _load_font_with_fallback(FONT_DIR + "heritage_serif_italic.ttf", peso_fb)

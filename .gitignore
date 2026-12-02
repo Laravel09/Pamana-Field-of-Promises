@@ -7,11 +7,12 @@
 data_*/
 mono_crash.*.json
 
-# Local builds & exported packages
+# Local builds & exported packages (allow web_build/ for Vercel HTML5 deploy)
 builds/
 exports/
 *.exe
 *.pck
+!web_build/*.pck
 *.apk
 *.aab
 *.dmg

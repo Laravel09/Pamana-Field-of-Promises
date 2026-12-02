@@ -143,21 +143,15 @@ func _ready() -> void:
 
 
 func _load_heritage_fonts() -> void:
-	var peso_fb := FontFile.new()
-	if peso_fb.load_dynamic_font(FONT_PESO_FALLBACK_PATH) != OK:
-		peso_fb = null
+	var peso_fb: FontFile = PamanaUITheme.load_font_resource(FONT_PESO_FALLBACK_PATH)
 	_font_regular = _load_font_with_fallback(FONT_REGULAR_PATH, peso_fb)
 	_font_bold = _load_font_with_fallback(FONT_BOLD_PATH, peso_fb)
 	_font_italic = _load_font_with_fallback(FONT_ITALIC_PATH, peso_fb)
 
 
 func _load_font_with_fallback(path: String, fallback: Font) -> Font:
-	var f := FontFile.new()
-	if f.load_dynamic_font(path) == OK:
-		if fallback != null:
-			f.fallbacks = [fallback]
-		return f
-	return ThemeDB.fallback_font
+	var f := PamanaUITheme.load_font_resource(path, fallback)
+	return f if f != null else ThemeDB.fallback_font
 
 
 func _exit_tree() -> void:

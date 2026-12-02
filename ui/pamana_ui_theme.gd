@@ -31,25 +31,34 @@ const C12_PARCHMENT_PATH := "res://art/ui/c12_journal/PAMANA_C12_parchment_page.
 const C01_FLOURISH_PATH := "res://art/ui/c01_core/PAMANA_C01_divider_flourish.png"
 
 
+static func load_font_resource(path: String, fallback: Font = null) -> FontFile:
+	var loaded: FontFile = null
+	if ResourceLoader.exists(path):
+		var res := ResourceLoader.load(path)
+		if res is FontFile:
+			loaded = (res as FontFile).duplicate() as FontFile
+	if loaded == null:
+		var f := FontFile.new()
+		if f.load_dynamic_font(path) == OK:
+			loaded = f
+	if loaded != null and fallback != null:
+		loaded.fallbacks = [fallback]
+	return loaded
+
+
 static func _ensure_fonts() -> void:
 	if _fonts_loaded:
 		return
 	_fonts_loaded = true
-	var fb := FontFile.new()
-	if fb.load_dynamic_font(FONT_DIR + "heritage_serif_peso_fallback.ttf") != OK:
-		fb = null
+	var fb := load_font_resource(FONT_DIR + "heritage_serif_peso_fallback.ttf")
 	_font_regular = _load_serif_font(FONT_DIR + "heritage_serif_regular.ttf", fb)
 	_font_bold = _load_serif_font(FONT_DIR + "heritage_serif_bold.ttf", fb)
 	_font_italic = _load_serif_font(FONT_DIR + "heritage_serif_italic.ttf", fb)
 
 
 static func _load_serif_font(path: String, fallback: Font) -> Font:
-	var f := FontFile.new()
-	if f.load_dynamic_font(path) == OK:
-		if fallback != null:
-			f.fallbacks = [fallback]
-		return f
-	return ThemeDB.fallback_font
+	var f := load_font_resource(path, fallback)
+	return f if f != null else ThemeDB.fallback_font
 
 
 static func get_font_regular() -> Font:
@@ -447,16 +456,8 @@ static var _tooltip_font_regular: Font = null
 static func _get_tooltip_font_regular() -> Font:
 	if _tooltip_font_regular != null:
 		return _tooltip_font_regular
-	var fb := FontFile.new()
-	if fb.load_dynamic_font("res://art/fonts/heritage_serif_peso_fallback.ttf") != OK:
-		fb = null
-	var f := FontFile.new()
-	if f.load_dynamic_font("res://art/fonts/heritage_serif_regular.ttf") == OK:
-		if fb != null:
-			f.fallbacks = [fb]
-		_tooltip_font_regular = f
-		return _tooltip_font_regular
-	return ThemeDB.fallback_font
+	_tooltip_font_regular = get_font_regular()
+	return _tooltip_font_regular
 
 
 static func _make_heritage_tooltip_style() -> StyleBoxFlat:
@@ -607,16 +608,8 @@ static var _prompt_font_bold: Font = null
 static func _get_prompt_font_bold() -> Font:
 	if _prompt_font_bold != null:
 		return _prompt_font_bold
-	var fb := FontFile.new()
-	if fb.load_dynamic_font("res://art/fonts/heritage_serif_peso_fallback.ttf") != OK:
-		fb = null
-	var f := FontFile.new()
-	if f.load_dynamic_font("res://art/fonts/heritage_serif_bold.ttf") == OK:
-		if fb != null:
-			f.fallbacks = [fb]
-		_prompt_font_bold = f
-		return _prompt_font_bold
-	return ThemeDB.fallback_font
+	_prompt_font_bold = get_font_bold()
+	return _prompt_font_bold
 
 
 static func attach_prompt_decor_to_label(prompt_lbl: Label) -> void:

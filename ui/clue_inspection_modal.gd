@@ -54,21 +54,15 @@ func _ready() -> void:
 
 
 func _load_fonts() -> void:
-	var fb := FontFile.new()
-	if fb.load_dynamic_font(FONT_PESO_FALLBACK_PATH) != OK:
-		fb = null
+	var fb: FontFile = PamanaUITheme.load_font_resource(FONT_PESO_FALLBACK_PATH)
 	_font_regular = _load_font(FONT_REGULAR_PATH, fb)
 	_font_bold = _load_font(FONT_BOLD_PATH, fb)
 	_font_italic = _load_font(FONT_ITALIC_PATH, fb)
 
 
 func _load_font(path: String, fb: Font) -> Font:
-	var f := FontFile.new()
-	if f.load_dynamic_font(path) == OK:
-		if fb != null:
-			f.fallbacks = [fb]
-		return f
-	return ThemeDB.fallback_font
+	var f := PamanaUITheme.load_font_resource(path, fb)
+	return f if f != null else ThemeDB.fallback_font
 
 
 func _style_lbl(lbl: Label, font: Font, sz: int, col: Color, outline: int = 0) -> void:
