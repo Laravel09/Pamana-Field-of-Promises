@@ -1,0 +1,26 @@
+# Godot 4+ cache & generated editor state
+.godot/
+*.translation
+
+# Mono / C# (if ever enabled)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Local builds & exported packages
+builds/
+exports/
+*.exe
+*.pck
+*.apk
+*.aab
+*.dmg
+*.zip
+
+# Temporary & OS files
+*.tmp
+*.bak
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

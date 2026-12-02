@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/verify_mq5_mq6_v40.gd" id="1_script"]
+
+[node name="VerifyMQ5MQ6V40" type="Node"]
+script = ExtResource("1_script")

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/verify_full_progression_v41.gd" id="1_v41"]
+
+[node name="VerifyFullProgressionV41" type="Node"]
+script = ExtResource("1_v41")
