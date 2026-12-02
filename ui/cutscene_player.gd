@@ -1546,7 +1546,7 @@ func _build_narrator_dock() -> void:
 	_narrator_dock.add_child(badge)
 
 	var bl := Label.new()
-	bl.text = "✦  NARRATOR  ✦"
+	bl.text = "♦  NARRATOR  ♦"
 	bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if _font_bold:

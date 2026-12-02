@@ -311,7 +311,7 @@ func _refresh_mq3_world_state() -> void:
 		if QuestManager.is_cs_mq03_01_eligible() or QuestManager.is_cs_mq03_02_eligible() or finale_ready:
 			guide.set_quest_badge("!", Color("#FFE27A"))
 		elif QuestManager.is_sq32_active():
-			guide.set_quest_badge("▾", Color("#9ef08a"))
+			guide.set_quest_badge("▼", Color("#9ef08a"))
 		else:
 			guide.set_quest_badge("")
 

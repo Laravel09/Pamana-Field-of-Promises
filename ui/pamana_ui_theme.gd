@@ -31,6 +31,9 @@ const C12_PARCHMENT_PATH := "res://art/ui/c12_journal/PAMANA_C12_parchment_page.
 const C01_FLOURISH_PATH := "res://art/ui/c01_core/PAMANA_C01_divider_flourish.png"
 
 
+static var _peso_fallback_cache: FontFile = null
+
+
 static func load_font_resource(path: String, fallback: Font = null) -> FontFile:
 	var loaded: FontFile = null
 	if ResourceLoader.exists(path):
@@ -41,8 +44,14 @@ static func load_font_resource(path: String, fallback: Font = null) -> FontFile:
 		var f := FontFile.new()
 		if f.load_dynamic_font(path) == OK:
 			loaded = f
-	if loaded != null and fallback != null:
-		loaded.fallbacks = [fallback]
+	if loaded != null:
+		var eff_fb: Font = fallback
+		if eff_fb == null and not path.ends_with("heritage_serif_peso_fallback.ttf"):
+			if _peso_fallback_cache == null:
+				_peso_fallback_cache = load_font_resource(FONT_DIR + "heritage_serif_peso_fallback.ttf")
+			eff_fb = _peso_fallback_cache
+		if eff_fb != null:
+			loaded.fallbacks = [eff_fb]
 	return loaded
 
 

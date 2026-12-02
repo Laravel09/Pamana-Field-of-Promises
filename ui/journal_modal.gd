@@ -715,7 +715,7 @@ func _refresh_quests() -> void:
 			var qd: Dictionary = QuestManager.get_subquest_def(qid)
 			var done := QuestManager.is_subquest_completed(qid)
 			var is_cur := (qid == QuestManager.current_subquest_id)
-			var prefix := "✓ " if done else ("▸ " if is_cur else "○ ")
+			var prefix := "√ " if done else ("► " if is_cur else "○ ")
 			_add_quest_row_button(qid, prefix, str(qd.get("title", qid)), done, is_cur, (not done and not is_cur))
 
 	# 2. COMPLETED MAIN QUEST HISTORY
@@ -724,14 +724,14 @@ func _refresh_quests() -> void:
 		_add_quest_section_header("COMPLETED HISTORY (%d)" % completed_chs.size(), Color("#8a5d19"))
 		for ch_n: int in completed_chs:
 			var ch_hdr := Label.new()
-			ch_hdr.text = "★ MQ %d — %s (Completed)" % [ch_n, QuestManager.get_chapter_title(ch_n)]
+			ch_hdr.text = "♦ MQ %d — %s (Completed)" % [ch_n, QuestManager.get_chapter_title(ch_n)]
 			ch_hdr.custom_minimum_size = Vector2(204, 14)
 			ch_hdr.clip_text = true
 			_apply_lbl_style(ch_hdr, _font_bold, 7, Color("#4a6b3e"), 0)
 			_left_list.add_child(ch_hdr)
 			for qid: String in QuestManager.get_chapter_subquests(ch_n):
 				var qd: Dictionary = QuestManager.get_subquest_def(qid)
-				_add_quest_row_button(qid, "✓ ", str(qd.get("title", qid)), true, false, false)
+				_add_quest_row_button(qid, "√ ", str(qd.get("title", qid)), true, false, false)
 
 	# 3. UPCOMING / LOCKED MAIN QUESTS
 	var has_upcoming := false
@@ -850,8 +850,8 @@ func _refresh_evidence() -> void:
 		var has_ref := InventoryManager.evidence.has("ev_barangay_meeting_ref") or InventoryManager.evidence.has("ev_barangay_land_records")
 		_case_lbl.text = "SQ 3.3 Compare: Markers %d/3 (%s) • Meeting Ref (%s)" % [
 			mini(3, scnt),
-			"✓" if scnt >= 3 else "○",
-			"✓" if has_ref else "○",
+			"√" if scnt >= 3 else "○",
+			"√" if has_ref else "○",
 		]
 		_case_btn.text = "Compare Survey & Meeting Ref"
 	elif QuestManager.is_sq43_active() and not bool(GameStateManager.mq4_state.get("sq43_compared", false)):
@@ -861,10 +861,10 @@ func _refresh_evidence() -> void:
 		var has_v := InventoryManager.evidence.has("ev_newdawn_vehicle_log")
 		var opt_r := bool(GameStateManager.mq4_state.get("witness_ramon_recorded", false))
 		_case_lbl.text = "SQ 4.3: Nico %s • Journal %s • Vehicle Log %s%s" % [
-			"✓" if has_n else "○",
-			"✓" if has_e else "○",
-			"✓" if has_v else "○",
-			" • Ramon ✓" if opt_r else "",
+			"√" if has_n else "○",
+			"√" if has_e else "○",
+			"√" if has_v else "○",
+			" • Ramon √" if opt_r else "",
 		]
 		_case_btn.text = "Compare 3 Required Sources"
 

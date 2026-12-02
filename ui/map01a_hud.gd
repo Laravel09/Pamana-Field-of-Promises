@@ -123,6 +123,7 @@ var _clue_modal: ClueInspectionModal
 var _ending_screen: EndingCreditsScreen
 var _notifications: NotificationToastManager
 var _hotbar_tooltip: PanelContainer
+var _touch_controls: MobileTouchControls
 
 var _sleep_cb: Callable = Callable()
 
@@ -205,6 +206,7 @@ func _ready() -> void:
 	_build_location_entry_banner()
 	_build_crop_inspect_card()
 	_build_hotbar()
+	_build_touch_controls()
 	_build_toast()
 	_build_sleep_modal()
 	_build_modals()
@@ -293,6 +295,16 @@ func _exit_tree() -> void:
 		gsm.deduction_solved.disconnect(_on_deduction_solved)
 	if WorldRouter and WorldRouter.has_signal("travel_blocked") and WorldRouter.travel_blocked.is_connected(_on_travel_blocked):
 		WorldRouter.travel_blocked.disconnect(_on_travel_blocked)
+
+
+func _build_touch_controls() -> void:
+	_touch_controls = MobileTouchControls.new()
+	_touch_controls.setup(self, _font_bold)
+	add_child(_touch_controls)
+
+
+func get_touch_controls() -> MobileTouchControls:
+	return _touch_controls
 
 
 func _build_modals() -> void:
@@ -1457,7 +1469,7 @@ func refresh() -> void:
 				q_title = ch_title
 			var q_obj := str(display_q.get("objective", ""))
 			if _top_lbl:
-				_top_lbl.text = ("▸ %s  %s" % [display_sq_id, q_title]) if not display_sq_id.is_empty() else ("▸ %s" % q_title)
+				_top_lbl.text = ("► %s  %s" % [display_sq_id, q_title]) if not display_sq_id.is_empty() else ("► %s" % q_title)
 			if _obj_desc_lbl:
 				_obj_desc_lbl.text = q_obj
 			if _obj_progress_lbl:
@@ -1689,7 +1701,7 @@ func _build_top_bar() -> void:
 	_obj_toggle_btn.name = "QuestToggleButton"
 	_obj_toggle_btn.position = Vector2(186, 4)
 	_obj_toggle_btn.size = Vector2(16, 14)
-	_obj_toggle_btn.text = "▾"
+	_obj_toggle_btn.text = "▼"
 	_obj_toggle_btn.tooltip_text = "Expand Quest Details [Tab]"
 	_obj_toggle_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var tb_n := StyleBoxFlat.new()
@@ -1976,7 +1988,7 @@ func _rebuild_subquest_list(ch_num: int, active_sq_id: String) -> void:
 			var arrow := Label.new()
 			arrow.position = Vector2(4, 0)
 			arrow.size = Vector2(10, 13)
-			arrow.text = "▸"
+			arrow.text = "►"
 			arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			_style_label(arrow, _font_bold, 8, Color("#144d27"))
 			row.add_child(arrow)
@@ -2013,7 +2025,7 @@ func _rebuild_subquest_list(ch_num: int, active_sq_id: String) -> void:
 				rtl.add_theme_font_override("normal_font", _font_regular)
 			rtl.add_theme_font_size_override("normal_font_size", 7)
 			rtl.add_theme_color_override("default_color", Color(0.49, 0.43, 0.34, 0.72))
-			rtl.text = "[color=#4c7a52]✓[/color]  [s]%s  %s[/s]" % [qid, sq_title]
+			rtl.text = "[color=#4c7a52]√[/color]  [s]%s  %s[/s]" % [qid, sq_title]
 			row.add_child(rtl)
 		else:
 			var circ := Label.new()
@@ -2061,7 +2073,7 @@ func _apply_quest_panel_layout(animate: bool) -> void:
 	var has_prog := (_obj_progress_lbl != null and not _obj_progress_lbl.text.is_empty())
 
 	if _obj_toggle_btn:
-		_obj_toggle_btn.text = "▴" if expanded else "▾"
+		_obj_toggle_btn.text = "▲" if expanded else "▼"
 		_obj_toggle_btn.tooltip_text = "Collapse Quest Panel [Tab]" if expanded else "Expand Quest Details [Tab]"
 	if _obj_frame_rect:
 		_obj_frame_rect.visible = expanded
@@ -2433,7 +2445,7 @@ func set_inspected_crop(info: Dictionary) -> void:
 		_crop_timer_lbl.text = "Ready in %s" % str(info.get("countdown_text", "00:00"))
 		_crop_timer_lbl.add_theme_color_override("font_color", Color("#fbf3df"))
 		_crop_timer_lbl.size.x = 116.0
-		_crop_water_lbl.text = "Watered ✓"
+		_crop_water_lbl.text = "Watered √"
 		_crop_water_lbl.add_theme_color_override("font_color", Color("#7ee0ff"))
 	else:
 		_crop_bar_fill.color = Color("#d89a3c")

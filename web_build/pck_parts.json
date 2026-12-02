@@ -1,5 +1,7 @@
 {
-  "totalSize": 319383508,
+  "totalSize": 319398340,
+  "sha256": "39eb31c574b6814ad24fe3709465e064cb523d43006c4195e074fbe896fdba81",
+  "chunkSize": 47185920,
   "parts": [
     "index.pck.part00",
     "index.pck.part01",

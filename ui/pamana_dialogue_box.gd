@@ -451,7 +451,7 @@ func _rebuild_choices() -> void:
 		var b := Button.new()
 		var base_lbl := str(ch.get("label", "Option %d" % (i + 1)))
 		b.set_meta("base_label", base_lbl)
-		b.text = ("▸ " + base_lbl) if i == 0 else base_lbl
+		b.text = ("► " + base_lbl) if i == 0 else base_lbl
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_style_choice_btn(b, i == 0)
 		b.custom_minimum_size = Vector2(268, 24)
@@ -484,7 +484,7 @@ func _refresh_choice_highlight() -> void:
 		var b := _choice_buttons[i]
 		var base_lbl := str(b.get_meta("base_label", b.text))
 		var is_sel := (i == _selected_choice)
-		b.text = ("▸ " + base_lbl) if is_sel else ("   " + base_lbl)
+		b.text = ("► " + base_lbl) if is_sel else ("   " + base_lbl)
 		_style_choice_btn(b, is_sel)
 
 

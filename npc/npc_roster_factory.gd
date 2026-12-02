@@ -935,10 +935,10 @@ static func build_dialogue_lines(npc_key: String, char_id: String, phase: String
 					return [
 						{"speaker": "Mang Arturo", "char_id": "PAM-MANG-ARTURO", "emotion": "happy", "text": "Welcome to the Pandayan. I forge farm tools and repair timber fittings for the barangay."},
 						{"speaker": "Mang Arturo", "char_id": "PAM-MANG-ARTURO", "emotion": "concerned", "text": "Your brother brought his hoe and shed hinges here often—he took real pride in keeping that farm standing. Whatever happened to him, I can't believe he'd abandon his work."},
-						{"speaker": "Mang Arturo", "char_id": "PAM-MANG-ARTURO", "emotion": "determined", "text": "To restore Elias's toolshed roof, you'll need 2 Wood, 2 Roofing Tin, and 4 Iron Nails. Pick up the Toolshed Repair Kit at our forge counter, say hello to Junjun, then repair the shed back on your farm."},
+						{"speaker": "Mang Arturo", "char_id": "PAM-MANG-ARTURO", "emotion": "determined", "text": "To restore Elias's toolshed roof, you'll need 2 Wood, 2 Roofing Tin, and 4 Iron Nails. Speak with me again here at the Pandayan counter to buy the Toolshed Repair Kit (₱50) with all three materials, say hello to Junjun, then fix the toolshed back on your farm."},
 					]
 				return [
-					{"speaker": "Mang Arturo", "char_id": "PAM-MANG-ARTURO", "emotion": "determined", "text": "Keeping your tools in good condition? Grab the Toolshed Repair Kit (Roofing Tin & Nails) at the workshop counter, pair it with 2 Wood, and repair Elias's west toolshed back at the farm."},
+					{"speaker": "Mang Arturo", "char_id": "PAM-MANG-ARTURO", "emotion": "determined", "text": "Need Wood, Roofing Tin, and Nails? Talk to me at the Pandayan forge counter to buy the Toolshed Repair Kit (₱50 — includes 2 Wood, 2 Roofing Tin & 4 Nails), then repair Elias's west toolshed on the farm!"},
 				]
 			# Priority 2: Stage 1 First Personal Follow-Up
 			if welcome_done and not done_followup.call("mang_arturo"):
@@ -963,10 +963,10 @@ static func build_dialogue_lines(npc_key: String, char_id: String, phase: String
 					return [
 						{"speaker": "Junjun", "char_id": "PAM-JUNJUN-DALISAY", "emotion": "happy", "text": "Hey! Welcome to our workshop—I sort the nails, timber, and roofing sheets for Tatay Arturo!"},
 						{"speaker": "Junjun", "char_id": "PAM-JUNJUN-DALISAY", "emotion": "concerned", "text": "Kuya Elias was always super nice to me when he visited the forge. Nobody here knows where he went, and it's been weird not seeing him walk past."},
-						{"speaker": "Junjun", "char_id": "PAM-JUNJUN-DALISAY", "emotion": "happy", "text": "I set aside a Toolshed Repair Kit at Tatay's counter! Bring 2 Wood, 2 Roofing Tin, and 4 Nails back to the farm toolshed to fix it right up!"},
+						{"speaker": "Junjun", "char_id": "PAM-JUNJUN-DALISAY", "emotion": "happy", "text": "I packed a Toolshed Repair Kit (₱50) at Tatay Arturo's Pandayan counter right beside me! Talk to Tatay to buy it — it includes all 2 Wood, 2 Roofing Tin, and 4 Nails you need for the farm toolshed!"},
 					]
 				return [
-					{"speaker": "Junjun", "char_id": "PAM-JUNJUN-DALISAY", "emotion": "happy", "text": "I'm learning something new at the workshop every day! Once you've got 2 Wood, 2 Roofing Tin, and 4 Nails, you can hammer that toolshed back into shape on the farm!"},
+					{"speaker": "Junjun", "char_id": "PAM-JUNJUN-DALISAY", "emotion": "happy", "text": "Talk to Tatay Arturo right here at the Pandayan counter to buy the Toolshed Repair Kit (₱50) — it gives you 2 Wood, 2 Roofing Tin, and 4 Nails all together! (Need pesos? Sell crops to Nelson at the Mercado!)"},
 				]
 			# Priority 2: Stage 1 First Personal Follow-Up
 			if welcome_done and not done_followup.call("junjun_dalisay"):

@@ -232,7 +232,7 @@ func _refresh_flags() -> void:
 			count += 1
 		var lbl := _flag_rows.get(k, null) as Label
 		if lbl:
-			lbl.text = "[✓] READY" if ok else "[○] PENDING"
+			lbl.text = "[√] READY" if ok else "[○] PENDING"
 			lbl.add_theme_color_override("font_color", Color("#1e6b36") if ok else Color("#9a5a18"))
 
 	if count == 3:

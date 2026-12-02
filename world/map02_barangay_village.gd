@@ -466,7 +466,7 @@ func _handle_interact() -> void:
 
 	# 4.5 Canonical Villagers & Craftsmen (Priority 1/2/3/5 — including MQ4 Dario, Nico & Guide cutscenes!)
 	if coord:
-		var nearest_v := coord.find_nearest_interactable(58.0, ["nestor_mercado", "nelson_mercado"])
+		var nearest_v := coord.find_nearest_interactable(58.0, ["nestor_mercado", "nelson_mercado", "mang_arturo"])
 		if nearest_v != null:
 			if nearest_v.npc_key == "dario_reyes" and QuestManager.is_cs_mq04_01_eligible() and _mq4_director and _mq4_director.can_play_scene("CS_MQ04_01"):
 				_mq4_director.request_scene("CS_MQ04_01", false)
@@ -495,6 +495,8 @@ func _handle_interact() -> void:
 			if arturo_npc and arturo_npc.is_present:
 				coord.interact_with_npc(arturo_npc)
 				return
+		if coord:
+			coord.notify_external_npc_talk("mang_arturo")
 		if _hud and _hud.has_method("open_pandayan"):
 			_hud.open_pandayan()
 		else:

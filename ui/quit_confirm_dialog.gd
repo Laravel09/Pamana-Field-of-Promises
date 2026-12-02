@@ -328,17 +328,17 @@ func _sync_layout_bounds(in_game: bool) -> void:
 
 func _apply_step_text() -> void:
 	if _confirm_step == 0:
-		_heading_lbl.text = "Leave Barangay Masigla?"
+		_heading_lbl.text = "Return to Main Menu?" if _in_game_mode else "Leave Barangay Masigla?"
 		_heading_lbl.add_theme_color_override("font_color", COLOR_WALNUT_DARK)
 		if _in_game_mode:
-			_body_rtl.text = "[center]Are you sure you want to quit [i][b][color=#234d26]PAMANA: Fields of Promise[/color][/b][/i]?\n[color=#6b4b2a][i]Any unsaved progress since your last save will be lost.[/i][/color][/center]"
+			_body_rtl.text = "[center]Are you sure you want to leave to the [i][b][color=#234d26]Main Menu[/color][/b][/i]?\n[color=#6b4b2a][i]Any unsaved progress since your last save will be lost.[/i][/color][/center]"
 		else:
 			_body_rtl.text = "[center]Are you sure you want to quit [i][b][color=#234d26]PAMANA: Fields of Promise[/color][/b][/i]?\n[color=#6b4b2a][i]Your saved journeys remain safe in your journal.[/i][/color][/center]"
 	else:
-		_heading_lbl.text = "Confirm Exit Game"
+		_heading_lbl.text = "Confirm Return to Menu" if _in_game_mode else "Confirm Exit Game"
 		_heading_lbl.add_theme_color_override("font_color", COLOR_WARN_CRIMSON)
 		if _in_game_mode:
-			_body_rtl.text = "[center]Final confirmation: exit [i][b][color=#234d26]PAMANA[/color][/b][/i] without saving?\n[color=#7a221a][b]Click Quit again to exit, or Stay to cancel.[/b][/color][/center]"
+			_body_rtl.text = "[center]Final confirmation: return to the [i][b][color=#234d26]Main Menu[/color][/b][/i] without saving?\n[color=#7a221a][b]Click Quit again to leave, or Stay to cancel.[/b][/color][/center]"
 		else:
 			_body_rtl.text = "[center]Final confirmation: close [i][b][color=#234d26]PAMANA: Fields of Promise[/color][/b][/i]?\n[color=#7a221a][b]Click Quit again to exit, or Stay to cancel.[/b][/color][/center]"
 

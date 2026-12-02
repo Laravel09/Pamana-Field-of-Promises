@@ -2,7 +2,11 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="theme-color" content="#0f1f14">
 		<title>PAMANA: Fields of Promise</title>
 		<style>
 html, body, #canvas {
@@ -89,6 +93,157 @@ body {
 	text-align: center;
 	z-index: 1;
 }
+		
+html, body {
+	width: 100%;
+	height: 100%;
+	overscroll-behavior: none;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+#pamana-rotate-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	display: none;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	padding: 24px;
+	text-align: center;
+	background: radial-gradient(circle at center, rgba(24, 48, 30, 0.96), rgba(11, 22, 14, 0.98));
+	color: #f8f0da;
+	font-family: Georgia, 'Times New Roman', serif;
+}
+
+#pamana-rotate-card {
+	max-width: 320px;
+	padding: 22px 20px;
+	border-radius: 12px;
+	background: rgba(54, 31, 18, 0.92);
+	border: 2px solid #d4a13e;
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+#pamana-rotate-icon {
+	font-size: 38px;
+	margin-bottom: 8px;
+	animation: pamanaTilt 2.2s ease-in-out infinite;
+}
+
+@keyframes pamanaTilt {
+	0%, 100% { transform: rotate(0deg); }
+	50% { transform: rotate(-90deg); }
+}
+
+#pamana-rotate-title {
+	font-size: 18px;
+	font-weight: bold;
+	color: #ffe27a;
+	margin: 0 0 8px 0;
+}
+
+#pamana-rotate-desc {
+	font-size: 14px;
+	line-height: 1.45;
+	color: #f3e6c8;
+	margin: 0 0 16px 0;
+}
+
+#pamana-rotate-dismiss {
+	background: #1f542c;
+	color: #fff6db;
+	border: 1.5px solid #e0ad42;
+	border-radius: 6px;
+	padding: 9px 18px;
+	font-family: Georgia, serif;
+	font-size: 14px;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+#pamana-fs-btn {
+	position: fixed;
+	top: max(6px, env(safe-area-inset-top));
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 9000;
+	display: none;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: rgba(24, 48, 30, 0.72);
+	border: 1px solid rgba(224, 173, 66, 0.75);
+	color: #f8f0da;
+	font-family: Georgia, serif;
+	font-size: 11px;
+	font-weight: bold;
+	letter-spacing: 0.3px;
+	cursor: pointer;
+	backdrop-filter: blur(2px);
+}
+
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 900px) {
+	body:not(.pamana-rotate-dismissed) #pamana-rotate-overlay {
+		display: flex;
+	}
+}
+
+#pamana-goodbye-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 10000;
+	display: none;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	text-align: center;
+	background: radial-gradient(circle at center, rgba(24, 48, 30, 0.98), rgba(10, 20, 12, 0.99));
+	color: #f8f0da;
+	font-family: Georgia, 'Times New Roman', serif;
+}
+
+#pamana-goodbye-card {
+	max-width: 380px;
+	padding: 26px 24px;
+	border-radius: 12px;
+	background: rgba(54, 31, 18, 0.95);
+	border: 2px solid #d4a13e;
+	box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+}
+
+#pamana-goodbye-title {
+	font-size: 20px;
+	font-weight: bold;
+	color: #ffe27a;
+	margin: 0 0 10px 0;
+}
+
+#pamana-goodbye-desc {
+	font-size: 14px;
+	line-height: 1.5;
+	color: #f3e6c8;
+	margin: 0 0 18px 0;
+}
+
+#pamana-goodbye-return {
+	background: #1f542c;
+	color: #fff6db;
+	border: 1.5px solid #e0ad42;
+	border-radius: 6px;
+	padding: 10px 20px;
+	font-family: Georgia, serif;
+	font-size: 14px;
+	font-weight: bold;
+	cursor: pointer;
+}
+
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -109,7 +264,106 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
+		
+		<div id="pamana-rotate-overlay" role="dialog" aria-label="Rotate device to landscape">
+			<div id="pamana-rotate-card">
+				<div id="pamana-rotate-icon" aria-hidden="true">&#128241;</div>
+				<h2 id="pamana-rotate-title">Rotate to Landscape</h2>
+				<p id="pamana-rotate-desc">PAMANA: Fields of Promise plays best in landscape orientation for full map visibility and comfortable thumb controls.</p>
+				<button id="pamana-rotate-dismiss" type="button">Play Anyway</button>
+			</div>
+		</div>
+		<div id="pamana-goodbye-overlay" role="dialog" aria-label="Game exited">
+			<div id="pamana-goodbye-card">
+				<h2 id="pamana-goodbye-title">Thank You for Playing PAMANA</h2>
+				<p id="pamana-goodbye-desc">Your saved journeys remain safe in this browser. You may now close this tab, or return to Barangay Masigla anytime.</p>
+				<button id="pamana-goodbye-return" type="button">Play Again</button>
+			</div>
+		</div>
+		<button id="pamana-fs-btn" type="button" aria-label="Toggle Fullscreen">&#x26F6; Fullscreen</button>
+
 		<script>
+// Clean Web Quit handler: attempts to close the browser tab, and falls back to a Heritage Goodbye screen (never freezes).
+window.__pamanaQuitWebGame = function () {
+	try {
+		if (document.fullscreenElement && document.exitFullscreen) {
+			document.exitFullscreen().catch(function () {});
+		}
+	} catch (_) {}
+	try { window.open('', '_self'); } catch (_) {}
+	try { window.close(); } catch (_) {}
+	const overlay = document.getElementById('pamana-goodbye-overlay');
+	if (overlay) {
+		overlay.style.display = 'flex';
+	}
+};
+
+// Mobile UX helpers: rotate dismiss, goodbye play-again, touch-only fullscreen toggle, and first-tap WebAudio unlock.
+(function () {
+	const returnBtn = document.getElementById('pamana-goodbye-return');
+	if (returnBtn) {
+		returnBtn.addEventListener('click', function () {
+			const overlay = document.getElementById('pamana-goodbye-overlay');
+			if (overlay) overlay.style.display = 'none';
+			window.location.reload();
+		});
+	}
+	const dismissBtn = document.getElementById('pamana-rotate-dismiss');
+	if (dismissBtn) {
+		dismissBtn.addEventListener('click', function () {
+			document.body.classList.add('pamana-rotate-dismissed');
+		});
+	}
+	const isTouchDevice = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+		|| (navigator.maxTouchPoints > 0)
+		|| ('ontouchstart' in window);
+	const fsBtn = document.getElementById('pamana-fs-btn');
+	const rootEl = document.documentElement;
+	if (fsBtn && isTouchDevice && rootEl && (rootEl.requestFullscreen || rootEl.webkitRequestFullscreen)) {
+		fsBtn.style.display = 'inline-flex';
+		function syncFsLabel() {
+			const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+			fsBtn.innerHTML = inFs ? '&#x2715; Exit Full' : '&#x26F6; Fullscreen';
+		}
+		fsBtn.addEventListener('click', function (e) {
+			e.stopPropagation();
+			const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+			if (!inFs) {
+				const fn = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
+				if (fn) {
+					Promise.resolve(fn.call(rootEl)).then(function () {
+						if (screen.orientation && screen.orientation.lock) {
+							screen.orientation.lock('landscape').catch(function () {});
+						}
+					}).catch(function () {});
+				}
+			} else {
+				const ex = document.exitFullscreen || document.webkitExitFullscreen;
+				if (ex) Promise.resolve(ex.call(document)).catch(function () {});
+			}
+		});
+		document.addEventListener('fullscreenchange', syncFsLabel);
+		document.addEventListener('webkitfullscreenchange', syncFsLabel);
+		syncFsLabel();
+	}
+	// Resume suspended AudioContexts on first mobile gesture (iOS Safari / Android Chrome policy)
+	let audioUnlocked = false;
+	function unlockMobileAudio() {
+		if (audioUnlocked) return;
+		audioUnlocked = true;
+		try {
+			const Ctx = window.AudioContext || window.webkitAudioContext;
+			if (Ctx) {
+				const tmp = new Ctx();
+				if (tmp.state === 'suspended') tmp.resume().catch(function () {});
+				setTimeout(function () { tmp.close().catch(function () {}); }, 250);
+			}
+		} catch (_) {}
+	}
+	window.addEventListener('touchstart', unlockMobileAudio, { passive: true, once: true });
+	window.addEventListener('pointerdown', unlockMobileAudio, { passive: true, once: true });
+}());
+
 // Streaming chunked PCK loader so PAMANA's full resource pack loads cleanly within GitHub & Vercel 100 MB per-file limits.
 (function () {
 	const origFetch = window.fetch.bind(window);
@@ -179,7 +433,7 @@ body {
 		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":319383508,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":319398340,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

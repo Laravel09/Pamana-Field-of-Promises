@@ -218,7 +218,7 @@ func _add_status_row(label_text: String, is_ready: bool, is_required: bool) -> v
 	var mark := Label.new()
 	mark.custom_minimum_size = Vector2(14, 14)
 	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mark.text = "✓" if is_ready else ("!" if is_required else "○")
+	mark.text = "√" if is_ready else ("!" if is_required else "○")
 	var m_col := Color("#1f6e38") if is_ready else (Color("#b24322") if is_required else Color("#7d6442"))
 	PamanaUITheme.apply_heritage_label(mark, "bold", 8, m_col, 0)
 	hb.add_child(mark)

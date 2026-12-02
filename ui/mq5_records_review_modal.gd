@@ -247,7 +247,7 @@ func _refresh_view() -> void:
 				var row := Button.new()
 				var ev_rec: Dictionary = (InventoryManager.evidence.get(ev_id, {}) as Dictionary) if present else {}
 				var ev_title := str(ev_rec.get("title", ev_id))
-				row.text = ("%s %s" % ["[✓]" if present else "[✗]", ev_title])
+				row.text = ("%s %s" % ["[√]" if present else "[×]", ev_title])
 				PamanaUITheme.style_heritage_button(row, "selected" if present else "secondary", Vector2(216, 25), 8)
 				row.pressed.connect(func():
 					_detail_lbl.text = "%s\n\nStatus: %s\n%s" % [
@@ -277,7 +277,7 @@ func _populate_doc_list(docs: Array[Dictionary], state_key: String) -> void:
 		var doc_id := str(doc["id"])
 		var is_read := reviewed.has(doc_id)
 		var btn := Button.new()
-		btn.text = "%s %s" % ["[✓]" if is_read else "[•]", str(doc["label"])]
+		btn.text = "%s %s" % ["[√]" if is_read else "[•]", str(doc["label"])]
 		PamanaUITheme.style_heritage_button(btn, "selected" if is_read else "secondary", Vector2(216, 28), 8)
 		btn.pressed.connect(func(): _inspect_doc(doc, state_key))
 		_items_box.add_child(btn)

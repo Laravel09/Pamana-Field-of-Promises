@@ -287,8 +287,8 @@ func _build_ui() -> void:
 	act_row.add_child(_craft_btn)
 
 	_tin_btn = Button.new()
-	_tin_btn.text = "Toolshed Repair Kit (₱50)"
-	_style_btn(_tin_btn, Color("#4e2c18"), Color("#693b20"), Color("#d4a446"), COL_CREAM, 9, 1)
+	_tin_btn.text = "Toolshed Kit: 2W, 2T, 4N (₱50)"
+	_style_btn(_tin_btn, Color("#4e2c18"), Color("#693b20"), Color("#d4a446"), COL_CREAM, 8, 1)
 	_tin_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_tin_btn.custom_minimum_size = Vector2(210, 28)
 	PamanaUITheme.wire_button_motion(_tin_btn, "")
@@ -315,7 +315,10 @@ func _build_ui() -> void:
 
 
 func open_modal(initial_tab: int = 0) -> void:
-	_status_lbl.text = "\"Strong timber and honest iron keep the homestead thriving.\""
+	if not QuestManager.is_toolshed_repaired() and QuestManager.is_sq23_active():
+		_status_lbl.text = "Buy the Toolshed Kit (₱50) for 2 Wood, 2 Roofing Tin & 4 Iron Nails (sell crops at Mercado for pesos)."
+	else:
+		_status_lbl.text = "\"Strong timber and honest iron keep the homestead thriving.\""
 	_switch_tab(initial_tab)
 	visible = true
 	TimeManager.add_pause_reason("pandayan_modal")
@@ -348,10 +351,12 @@ func refresh() -> void:
 	]
 	var fence_done := QuestManager.completed_subquests.has("1.2")
 	var shed_done := QuestManager.is_toolshed_repaired()
-	_restoration_lbl.text = "Fence: %s  •  Toolshed (MQ2.3): %s" % [
-		"Repaired [OK]" if fence_done else "Needs Repair",
-		"Restored [OK]" if shed_done else "Needs Kit",
-	]
+	if not shed_done:
+		_restoration_lbl.text = "Toolshed (MQ2.3): Buy Kit below (₱50) for 2 Wood, 2 Tin & 4 Nails!"
+	else:
+		_restoration_lbl.text = "Fence: %s  •  Toolshed (MQ2.3): Restored [OK]" % [
+			"Repaired [OK]" if fence_done else "Needs Repair",
+		]
 	_craft_btn.disabled = (InventoryManager.pesos < 20)
 	_tin_btn.disabled = (InventoryManager.pesos < 50)
 	_rebuild_upgrade_rows()

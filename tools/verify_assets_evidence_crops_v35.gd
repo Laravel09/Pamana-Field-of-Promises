@@ -82,7 +82,7 @@ func _run_all() -> void:
 	await get_tree().create_timer(0.30).timeout
 	var setup_m: CharacterSetupModal = hud._setup_modal
 	_check(setup_m != null and setup_m.visible, "Protagonist Setup & Journal Save modal opens cleanly")
-	_check(setup_m._male_btn.text.contains("✓") and not setup_m._male_btn.disabled, "Selected Male button displays active checkmark highlight without grey disabled state")
+	_check(setup_m._male_btn.text.contains("√") and not setup_m._male_btn.disabled, "Selected Male button displays active checkmark highlight without grey disabled state")
 	_check(not setup_m._mc_name_caption.text.contains("PAM-MC-"), "Protagonist caption hides raw internal IDs", setup_m._mc_name_caption.text)
 	_check(setup_m._dev_row != null and not setup_m._dev_row.visible, "Developer/testing controls are collapsed & separated from ordinary player save controls")
 	await _capture("v35_01_protagonist_setup_male.png")
@@ -90,7 +90,7 @@ func _run_all() -> void:
 	# Switch to Female (Lia) & verify UI updates cleanly
 	setup_m._select_gender("female")
 	await _wait_frames(3)
-	_check(setup_m._female_btn.text.contains("✓") and setup_m._name_edit.text == "Lia" and setup_m._mc_guide_caption.text.contains("Miko"), "Selecting Female updates portrait, name ('Lia'), guide ('Miko'), and selected state")
+	_check(setup_m._female_btn.text.contains("√") and setup_m._name_edit.text == "Lia" and setup_m._mc_guide_caption.text.contains("Miko"), "Selecting Female updates portrait, name ('Lia'), guide ('Miko'), and selected state")
 	await _capture("v35_02_protagonist_setup_female.png")
 
 	# Confirm custom name & save progress

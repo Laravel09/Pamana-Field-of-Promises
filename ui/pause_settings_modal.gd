@@ -356,7 +356,9 @@ func _on_v2_quit_cancelled() -> void:
 
 
 func _confirm_quit_game() -> void:
-	get_tree().quit()
+	# Always return cleanly to the Main Menu from in-game Quit (never freezes on Web)
+	close_modal()
+	return_to_title_requested.emit()
 
 
 func _build_confirm_overlay() -> void:

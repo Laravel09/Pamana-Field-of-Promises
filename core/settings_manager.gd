@@ -38,7 +38,9 @@ var window_scale: int = DEFAULT_WINDOW_SCALE # 0=Auto, 1=640x360 (1x), 2=960x540
 var text_speed: String = "normal" # slow, normal, fast, instant
 var reduced_motion: bool = false
 var show_tutorials: bool = true
+var touch_controls: String = "auto" # auto, on, off
 var seen_tutorials: Array[String] = []
+var _touch_device_cached: int = -1 # -1=unknown, 0=no, 1=yes
 var _pending_display_sync: bool = false
 var _display_apply_token: int = 0
 var _cached_dec_size: Vector2i = Vector2i(16, 40)
@@ -115,6 +117,9 @@ func load_settings() -> void:
 		text_speed = spd
 	reduced_motion = bool(d.get("reduced_motion", false))
 	show_tutorials = bool(d.get("show_tutorials", true))
+	var tc := str(d.get("touch_controls", "auto")).to_lower()
+	if tc in ["auto", "on", "off"]:
+		touch_controls = tc
 	seen_tutorials.clear()
 	for t: Variant in d.get("seen_tutorials", []) as Array:
 		var s := str(t)
@@ -142,6 +147,7 @@ func save_settings() -> bool:
 		"text_speed": text_speed,
 		"reduced_motion": reduced_motion,
 		"show_tutorials": show_tutorials,
+		"touch_controls": touch_controls,
 		"seen_tutorials": seen_tutorials,
 	}
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
@@ -197,6 +203,7 @@ func reset_to_defaults(persist: bool = true) -> void:
 	text_speed = "normal"
 	reduced_motion = false
 	show_tutorials = true
+	touch_controls = "auto"
 	apply_all()
 	if prev_rm != reduced_motion:
 		reduced_motion_changed.emit(reduced_motion)
@@ -311,9 +318,39 @@ func set_setting(key: String, value: Variant, persist: bool = true) -> void:
 				reduced_motion_changed.emit(reduced_motion)
 		"show_tutorials":
 			show_tutorials = bool(value)
+		"touch_controls":
+			var tc_mode := str(value).to_lower()
+			if tc_mode in ["auto", "on", "off"]:
+				touch_controls = tc_mode
 	if persist:
 		save_settings()
 	settings_changed.emit(key, value)
+
+
+func is_touch_device_detected() -> bool:
+	if _touch_device_cached != -1:
+		return _touch_device_cached == 1
+	var detected := false
+	if DisplayServer.get_name() != "headless":
+		if DisplayServer.is_touchscreen_available():
+			detected = true
+		elif OS.has_feature("web"):
+			var res: Variant = JavaScriptBridge.eval(
+				"((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints > 0) || ('ontouchstart' in window))"
+			)
+			detected = bool(res)
+	_touch_device_cached = 1 if detected else 0
+	return detected
+
+
+func is_touch_controls_enabled() -> bool:
+	match touch_controls:
+		"on":
+			return true
+		"off":
+			return false
+		_:
+			return is_touch_device_detected()
 
 
 func mark_tutorial_seen(tutorial_id: String) -> void:

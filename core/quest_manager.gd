@@ -200,7 +200,7 @@ const QUESTS: Dictionary = {
 	"2.3": {
 		"chapter": 2, "chapter_title": "Roots of the Barangay",
 		"title": "Fix What Remains",
-		"objective": "Meet Mang Arturo and Junjun. Gather the required materials. Restore the fixed toolshed.",
+		"objective": "Meet Mang Arturo & Junjun, buy Toolshed Kit (₱50) at Pandayan for Wood/Tin/Nails, then repair the farm toolshed.",
 		"area": "map02_barangay",
 	},
 	"2.4": {
@@ -694,13 +694,13 @@ func get_active_subquest_progress(subquest_id: String = "") -> String:
 			var found := (1 if photo else 0) + (1 if desk else 0) + (1 if journal else 0)
 			if not entered:
 				return "Enter Elias's farmhouse [E]"
-			return "Farmhouse clues: %d/3 • Desk %s" % [found, "✓" if desk else "○"]
+			return "Farmhouse clues: %d/3 • Desk %s" % [found, "√" if desk else "○"]
 		"1.2":
 			var cleared_arr: Variant = mq1.get("cleared_debris_ids", [])
 			var cleared_cnt := (cleared_arr as Array).size() if (cleared_arr is Array) else int(get_objective_flag("sq1_2_debris_cleared", 0))
 			var wood_cnt := mini(MQ1_WOOD_REQUIRED, InventoryManager.get_item_count("wood"))
 			var fence_done := bool(mq1.get("fence_repaired", false)) or completed_subquests.has("1.2")
-			return "Debris %d • Wood %d/%d • Fence %s" % [cleared_cnt, wood_cnt, MQ1_WOOD_REQUIRED, "✓" if fence_done else "○"]
+			return "Debris %d • Wood %d/%d • Fence %s" % [cleared_cnt, wood_cnt, MQ1_WOOD_REQUIRED, "√" if fence_done else "○"]
 		"1.3":
 			var watered := int(get_objective_flag("sq1_3_watered_pechay", 0))
 			return "Pechay plots watered: %d/3" % clampi(watered, 0, 3)
@@ -720,7 +720,7 @@ func get_active_subquest_progress(subquest_id: String = "") -> String:
 			var m_nl := bool(mq2.get("met_nelson", false))
 			var sold_p := bool(mq2.get("sold_pechay", false))
 			var bought_i := bool(mq2.get("bought_item", false))
-			return "Twins %d/2 • Sell %s • Buy %s" % [(1 if m_ne else 0) + (1 if m_nl else 0), "✓" if sold_p else "○", "✓" if bought_i else "○"]
+			return "Twins %d/2 • Sell %s • Buy %s" % [(1 if m_ne else 0) + (1 if m_nl else 0), "√" if sold_p else "○", "√" if bought_i else "○"]
 		"2.3":
 			var met_craft := (1 if bool(mq2.get("met_arturo", false)) else 0) + (1 if bool(mq2.get("met_junjun", false)) else 0)
 			var w_cnt := mini(MQ2_TOOLSHED_WOOD_REQUIRED, InventoryManager.get_item_count("wood"))
@@ -734,7 +734,7 @@ func get_active_subquest_progress(subquest_id: String = "") -> String:
 			var ref_ok := bool(mq2.get("meeting_reference_inspected", false))
 			if ac >= 3 and ref_ok:
 				return "Compare notes at Barangay Plaza [E]"
-			return "Interviews %d/3 • Meeting Ref %s" % [ac, "✓" if ref_ok else "○"]
+			return "Interviews %d/3 • Meeting Ref %s" % [ac, "√" if ref_ok else "○"]
 		"3.0":
 			var p30 := get_exploration_progress("3.0")
 			var rem30: Array = p30.get("remaining", []) as Array
@@ -770,7 +770,7 @@ func get_active_subquest_progress(subquest_id: String = "") -> String:
 			var notice_ok := bool(mq4.get("public_notice_inspected", false))
 			if corn_n < 2:
 				return "Corn %d/2 • Plant 2 corn on Farm first" % corn_n
-			return "Corn 2/2 • Growers %d/2 • Notice %s" % [(1 if dario_ok else 0) + (1 if ramil_ok else 0), "✓" if notice_ok else "○"]
+			return "Corn 2/2 • Growers %d/2 • Notice %s" % [(1 if dario_ok else 0) + (1 if ramil_ok else 0), "√" if notice_ok else "○"]
 		"4.2":
 			return "Speak with Nico Reyes at the Reyes House [E]"
 		"4.3":
@@ -782,14 +782,14 @@ func get_active_subquest_progress(subquest_id: String = "") -> String:
 				if bool(mq4.get("sq43_compared", false)):
 					return "Review findings with your guide [E]"
 				return "Sources 3/3 • Compare in Journal [J]"
-			return "Sources %d/3 • Vehicle Log %s" % [src_cnt, "✓" if has_v else "○"]
+			return "Sources %d/3 • Vehicle Log %s" % [src_cnt, "√" if has_v else "○"]
 		"5.1":
 			var rev: Variant = mq5.get("sq51_reviewed_docs", [])
 			var rcnt := (rev as Array).size() if (rev is Array) else 0
 			return "Letters reviewed: %d/2" % mini(rcnt, 2)
 		"5.2":
 			var vdone := bool(mq5.get("sq52_records_verified", false))
-			return "Records verified: %s" % ("✓" if vdone else "0/1")
+			return "Records verified: %s" % ("√" if vdone else "0/1")
 		"5.3":
 			var ev_cnt := 0
 			for eid: String in MQ5_MANDATORY_EVIDENCE_IDS:
@@ -799,11 +799,11 @@ func get_active_subquest_progress(subquest_id: String = "") -> String:
 		"6.1":
 			var d_ok := bool(mq6.get("sq61_diagram_confirmed", false))
 			var o_ok := bool(mq6.get("sq61_offices_reached", false))
-			return "Diagram %s • Offices %s" % ["✓" if d_ok else "○", "✓" if o_ok else "○"]
+			return "Diagram %s • Offices %s" % ["√" if d_ok else "○", "√" if o_ok else "○"]
 		"6.2":
 			var r_ok := bool(mq6.get("sq62_room_identified", false))
 			var e_ok := bool(mq6.get("sq62_elias_heard", false))
-			return "Annex %s • Elias %s" % ["✓" if r_ok else "○", "✓" if e_ok else "○"]
+			return "Annex %s • Elias %s" % ["√" if r_ok else "○", "√" if e_ok else "○"]
 		"6.3":
 			return "Make your final decision inside the Annex"
 	return ""
@@ -2077,7 +2077,7 @@ func can_repair_farm_toolshed() -> Dictionary:
 	if w < MQ2_TOOLSHED_WOOD_REQUIRED or t < MQ2_TOOLSHED_TIN_REQUIRED or n < MQ2_TOOLSHED_NAILS_REQUIRED:
 		return {
 			"allowed": false,
-			"reason": "Need %d Wood (%d), %d Roofing Tin (%d), and %d Nails (%d) to restore the toolshed." % [
+			"reason": "Need %d Wood (%d), %d Tin (%d) & %d Nails (%d) — buy Toolshed Kit (₱50) from Mang Arturo at Pandayan!" % [
 				MQ2_TOOLSHED_WOOD_REQUIRED, w, MQ2_TOOLSHED_TIN_REQUIRED, t, MQ2_TOOLSHED_NAILS_REQUIRED, n
 			],
 		}

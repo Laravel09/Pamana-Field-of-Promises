@@ -391,6 +391,7 @@ var _text_speed_sub_lbl: Label
 var _reduced_motion_toggle: HeritagePillToggle
 var _tutorials_toggle: HeritagePillToggle
 var _reset_tutorials_btn: Button
+var _touch_ctrl_btns: Dictionary = {}
 var _hints_reset_feedback: bool = false
 var _is_in_game: bool = false
 
@@ -435,7 +436,7 @@ func _on_settings_changed(key: String, _value: Variant) -> void:
 	if not visible:
 		return
 	if key in [
-		"fullscreen", "vsync", "window_scale", "all_reset", "audio_reset",
+		"fullscreen", "vsync", "window_scale", "all_reset", "audio_reset", "touch_controls",
 		"master_volume", "bgm_volume", "ambience_volume", "sfx_volume", "voice_volume", "ui_volume",
 		"mute_all", "mute_bgm", "mute_ambience", "mute_sfx", "mute_voice", "mute_ui",
 	]:
@@ -1132,7 +1133,7 @@ func _build_controls_page(parent: Control) -> void:
 	var page := VBoxContainer.new()
 	page.name = "ControlsPage"
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	page.add_theme_constant_override("separation", 3)
+	page.add_theme_constant_override("separation", 2)
 	page.visible = false
 	parent.add_child(page)
 	_tab_pages.append(page)
@@ -1140,7 +1141,7 @@ func _build_controls_page(parent: Control) -> void:
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 2)
+	grid.add_theme_constant_override("v_separation", 1)
 	page.add_child(grid)
 
 	var bindings := [
@@ -1157,11 +1158,11 @@ func _build_controls_page(parent: Control) -> void:
 	]
 	for pair: Array in bindings:
 		var cell := HBoxContainer.new()
-		cell.custom_minimum_size = Vector2(172, 16)
+		cell.custom_minimum_size = Vector2(172, 14)
 		cell.add_theme_constant_override("separation", 5)
 
 		var kpanel := PanelContainer.new()
-		kpanel.custom_minimum_size = Vector2(68, 15)
+		kpanel.custom_minimum_size = Vector2(68, 13)
 		var ksb := StyleBoxFlat.new()
 		ksb.bg_color = Color("#4a2d18")
 		ksb.border_color = COLOR_GOLD_BORDER
@@ -1192,10 +1193,51 @@ func _build_controls_page(parent: Control) -> void:
 
 		grid.add_child(cell)
 
-	page.add_child(GoldDiamondDivider.new(false))
+	var cdiv := GoldDiamondDivider.new(false)
+	cdiv.custom_minimum_size = Vector2(352, 4)
+	page.add_child(cdiv)
+
+	var r_touch := HBoxContainer.new()
+	r_touch.name = "TouchControlsRow"
+	r_touch.custom_minimum_size = Vector2(352, 18)
+	r_touch.add_theme_constant_override("separation", 6)
+	var tc_lbl := Label.new()
+	tc_lbl.text = "Mobile Touch Controls"
+	tc_lbl.custom_minimum_size = Vector2(180, 16)
+	tc_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tc_lbl.add_theme_font_override("font", _font_bold)
+	tc_lbl.add_theme_font_size_override("font_size", 9)
+	tc_lbl.add_theme_color_override("font_color", COLOR_WALNUT_DARK)
+	r_touch.add_child(tc_lbl)
+
+	var tc_pills := HBoxContainer.new()
+	tc_pills.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tc_pills.alignment = BoxContainer.ALIGNMENT_END
+	tc_pills.add_theme_constant_override("separation", 4)
+	_touch_ctrl_btns.clear()
+	for tc_mode: String in ["auto", "on", "off"]:
+		var tb := Button.new()
+		tb.name = "TouchCtrl_%s" % tc_mode.capitalize()
+		tb.text = tc_mode.capitalize()
+		tb.custom_minimum_size = Vector2(46, 16)
+		tb.focus_mode = Control.FOCUS_ALL
+		tb.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		tb.add_theme_font_override("font", _font_bold)
+		tb.add_theme_font_size_override("font_size", 8)
+		_wire_pill_hover(tb)
+		var mode_val := tc_mode
+		tb.pressed.connect(func():
+			PamanaUITheme.play_sfx("click")
+			_get_settings().set_setting("touch_controls", mode_val)
+			_refresh_values(false)
+		)
+		tc_pills.add_child(tb)
+		_touch_ctrl_btns[tc_mode] = tb
+	r_touch.add_child(tc_pills)
+	page.add_child(r_touch)
 
 	var hint_lbl := Label.new()
-	hint_lbl.text = "Left Click — Aim Tool / Advance Dialogue   •   Esc — Close Settings"
+	hint_lbl.text = "Click/Tap World — Farm & Advance Dialogue   •   Esc — Close Settings"
 	hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint_lbl.add_theme_font_override("font", _font_italic)
 	hint_lbl.add_theme_font_size_override("font_size", 8)
@@ -1368,6 +1410,11 @@ func _refresh_values(sync_window_mode: bool = false) -> void:
 		_style_pill_choice(pb, spd_id == cur_spd)
 	if _text_speed_sub_lbl:
 		_text_speed_sub_lbl.text = "Instant while Reduced Motion is ON." if rm else "Choose how fast story text reveals."
+
+	var cur_tc := str(sm.get("touch_controls"))
+	for tc_mode: String in _touch_ctrl_btns.keys():
+		var tb := _touch_ctrl_btns[tc_mode] as Button
+		_style_pill_choice(tb, tc_mode == cur_tc)
 
 
 func _sync_layout_bounds(_in_game: bool) -> void:

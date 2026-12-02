@@ -165,7 +165,7 @@ func _build_foreground_ui() -> void:
 	_confirm_quit = QuitConfirmDialog.new()
 	_confirm_quit.name = "QuitConfirmDialog"
 	_confirm_quit.z_index = 24
-	_confirm_quit.quit_confirmed.connect(func(): get_tree().quit())
+	_confirm_quit.quit_confirmed.connect(_on_quit_confirmed)
 	_confirm_quit.stay_requested.connect(_close_quit_dialog)
 	add_child(_confirm_quit)
 	_quit_stay_btn = _confirm_quit.get_stay_button()
@@ -417,6 +417,17 @@ func _close_quit_dialog() -> void:
 		b.focus_mode = Control.FOCUS_ALL
 	_quit_btn.grab_focus()
 	_refresh_all_button_visuals()
+
+
+func _on_quit_confirmed() -> void:
+	if OS.has_feature("web"):
+		_confirm_quit.close_dialog()
+		var am := get_node_or_null("/root/AudioManager")
+		if am and am.has_method("stop_music"):
+			am.call("stop_music")
+		JavaScriptBridge.eval("window.__pamanaQuitWebGame && window.__pamanaQuitWebGame()")
+		return
+	get_tree().quit()
 
 
 func _on_character_confirmed(gender: String, player_name: String) -> void:

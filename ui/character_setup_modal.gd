@@ -294,7 +294,7 @@ func _build_ui() -> void:
 
 	_dev_toggle_btn = Button.new()
 	_dev_toggle_btn.name = "DevToolsToggle"
-	_dev_toggle_btn.text = "Dev Tools ▸"
+	_dev_toggle_btn.text = "Dev Tools ►"
 	_dev_toggle_btn.visible = OS.is_debug_build()
 	PamanaUITheme.style_heritage_button(_dev_toggle_btn, "subtle", Vector2(78, 20), 7)
 	_dev_toggle_btn.pressed.connect(_toggle_dev_tools)
@@ -335,7 +335,7 @@ func _toggle_dev_tools() -> void:
 		return
 	_dev_row.visible = not _dev_row.visible
 	if _dev_toggle_btn:
-		_dev_toggle_btn.text = "Dev Tools ▾" if _dev_row.visible else "Dev Tools ▸"
+		_dev_toggle_btn.text = "Dev Tools ▼" if _dev_row.visible else "Dev Tools ►"
 
 
 func open_modal() -> void:
@@ -348,7 +348,7 @@ func open_modal() -> void:
 		_dev_row.visible = false
 	if _dev_toggle_btn:
 		_dev_toggle_btn.visible = OS.is_debug_build()
-		_dev_toggle_btn.text = "Dev Tools ▸"
+		_dev_toggle_btn.text = "Dev Tools ►"
 	_status_lbl.text = ""
 	_refresh_previews()
 	visible = true
@@ -385,8 +385,8 @@ func _refresh_previews() -> void:
 	_mc_summary_lbl.text = "Active Protagonist: %s (%s) • Guide: %s" % [display_name, "Female" if is_fem else "Male", guide_name]
 
 	# Clear Selected vs Unselected visual hierarchy (NEVER greying out the active button!)
-	_male_btn.text = "✓ Male (Marco)" if not is_fem else "Male (Marco)"
-	_female_btn.text = "✓ Female (Lia)" if is_fem else "Female (Lia)"
+	_male_btn.text = "√ Male (Marco)" if not is_fem else "Male (Marco)"
+	_female_btn.text = "√ Female (Lia)" if is_fem else "Female (Lia)"
 	PamanaUITheme.style_heritage_button(_male_btn, "selected" if not is_fem else "secondary", Vector2(114, 25), 9)
 	PamanaUITheme.style_heritage_button(_female_btn, "selected" if is_fem else "secondary", Vector2(114, 25), 9)
 	_male_btn.disabled = false
