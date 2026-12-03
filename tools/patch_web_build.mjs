@@ -185,19 +185,25 @@ html, body {
 	cursor: pointer;
 }
 
-#pamana-fs-btn {
+#pamana-top-bar {
 	position: fixed;
 	top: max(6px, env(safe-area-inset-top));
 	left: 50%;
 	transform: translateX(-50%);
 	z-index: 9000;
-	display: none;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+#pamana-fs-btn, #pamana-dl-btn {
+	display: inline-flex;
 	align-items: center;
 	gap: 5px;
 	padding: 4px 10px;
 	border-radius: 999px;
-	background: rgba(24, 48, 30, 0.72);
-	border: 1px solid rgba(224, 173, 66, 0.75);
+	background: rgba(24, 48, 30, 0.74);
+	border: 1px solid rgba(224, 173, 66, 0.78);
 	color: #f8f0da;
 	font-family: Georgia, serif;
 	font-size: 11px;
@@ -205,6 +211,115 @@ html, body {
 	letter-spacing: 0.3px;
 	cursor: pointer;
 	backdrop-filter: blur(2px);
+}
+
+#pamana-fs-btn {
+	display: none;
+}
+
+body.pamana-in-fs #pamana-dl-btn {
+	display: none;
+}
+
+#pamana-download-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 9998;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	background: rgba(8, 16, 10, 0.86);
+	color: #f8f0da;
+	font-family: Georgia, 'Times New Roman', serif;
+}
+
+#pamana-download-card {
+	width: 100%;
+	max-width: 440px;
+	max-height: 92vh;
+	overflow-y: auto;
+	padding: 20px 20px 18px 20px;
+	border-radius: 12px;
+	background: rgba(54, 31, 18, 0.97);
+	border: 2px solid #d4a13e;
+	box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7);
+	text-align: center;
+}
+
+#pamana-download-card h2 {
+	margin: 0 0 6px 0;
+	font-size: 18px;
+	color: #ffe27a;
+}
+
+#pamana-download-card p {
+	margin: 0 0 12px 0;
+	font-size: 12.5px;
+	line-height: 1.45;
+	color: #f3e6c8;
+}
+
+.pamana-dl-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.pamana-dl-link {
+	display: block;
+	padding: 8px 10px;
+	border-radius: 6px;
+	background: #1f542c;
+	border: 1.5px solid #e0ad42;
+	color: #fff6db;
+	text-decoration: none;
+	font-size: 12.5px;
+	font-weight: bold;
+}
+
+.pamana-dl-link.secondary {
+	background: #4b2b16;
+	border-color: #b88a36;
+}
+
+.pamana-qr-row {
+	display: flex;
+	justify-content: center;
+	gap: 14px;
+	flex-wrap: wrap;
+	margin: 10px 0 12px 0;
+}
+
+.pamana-qr-box {
+	background: #fffdf6;
+	padding: 8px;
+	border-radius: 8px;
+	border: 1.5px solid #d4a13e;
+	color: #2c190e;
+	font-size: 11px;
+	font-weight: bold;
+	width: 148px;
+}
+
+.pamana-qr-box img {
+	display: block;
+	width: 132px;
+	height: 132px;
+	margin: 0 auto 5px auto;
+}
+
+#pamana-dl-close {
+	background: #6b291f;
+	color: #fff6db;
+	border: 1.5px solid #d4a13e;
+	border-radius: 6px;
+	padding: 7px 18px;
+	font-family: Georgia, serif;
+	font-size: 13px;
+	font-weight: bold;
+	cursor: pointer;
 }
 
 @media (pointer: coarse) and (orientation: portrait) and (max-width: 900px) {
@@ -280,7 +395,34 @@ const MOBILE_DOM_AND_LOADER = `
 				<button id="pamana-goodbye-return" type="button">Play Again</button>
 			</div>
 		</div>
-		<button id="pamana-fs-btn" type="button" aria-label="Toggle Fullscreen">&#x26F6; Fullscreen</button>
+		<div id="pamana-download-overlay" role="dialog" aria-label="Download PAMANA for any device">
+			<div id="pamana-download-card">
+				<h2>Download PAMANA: Fields of Promise</h2>
+				<p>Download offline installers from GitHub Releases or scan a QR code with your phone camera.</p>
+				<div class="pamana-dl-grid">
+					<a class="pamana-dl-link" href="https://github.com/Laravel09/Pamana-Field-of-Promises/releases/latest/download/PAMANA-Fields-of-Promise-Android.apk" target="_blank" rel="noopener">Android APK</a>
+					<a class="pamana-dl-link secondary" href="https://github.com/Laravel09/Pamana-Field-of-Promises/releases/latest/download/PAMANA-Fields-of-Promise-Windows.zip" target="_blank" rel="noopener">Windows PC (.zip)</a>
+					<a class="pamana-dl-link secondary" href="https://github.com/Laravel09/Pamana-Field-of-Promises/releases/latest/download/PAMANA-Fields-of-Promise-macOS.zip" target="_blank" rel="noopener">macOS (.zip)</a>
+					<a class="pamana-dl-link secondary" href="https://github.com/Laravel09/Pamana-Field-of-Promises/releases/latest/download/PAMANA-Fields-of-Promise-Linux.zip" target="_blank" rel="noopener">Linux (.zip)</a>
+				</div>
+				<div class="pamana-qr-row">
+					<div class="pamana-qr-box">
+						<img src="qr_download_android_apk.png" alt="QR Code for Android APK Download">
+						Scan: Android APK
+					</div>
+					<div class="pamana-qr-box">
+						<img src="qr_download_releases.png" alt="QR Code for All Device Downloads">
+						Scan: All Devices
+					</div>
+				</div>
+				<p style="font-size:11.5px;margin-bottom:10px;"><strong>iPhone / iPad (iOS):</strong> Open this page in Safari &rarr; tap <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong>.<br><a href="https://github.com/Laravel09/Pamana-Field-of-Promises/releases/latest" target="_blank" rel="noopener" style="color:#ffe27a;">Open GitHub Releases Page</a></p>
+				<button id="pamana-dl-close" type="button">Back to Game</button>
+			</div>
+		</div>
+		<div id="pamana-top-bar">
+			<button id="pamana-fs-btn" type="button" aria-label="Toggle Fullscreen">&#x26F6; Fullscreen</button>
+			<button id="pamana-dl-btn" type="button" aria-label="Download App or Scan QR">&#x2B07; Get App / QR</button>
+		</div>
 
 		<script>
 // Responsive Web Display Settings controller (supports Auto full-window, 1x/1.5x/2x crisp 16:9 canvas scale, and Fullscreen).
@@ -412,6 +554,31 @@ window.__pamanaQuitWebGame = function () {
 			document.body.classList.add('pamana-rotate-dismissed');
 		});
 	}
+	const dlBtn = document.getElementById('pamana-dl-btn');
+	const dlOverlay = document.getElementById('pamana-download-overlay');
+	const dlClose = document.getElementById('pamana-dl-close');
+	if (dlBtn && dlOverlay) {
+		dlBtn.addEventListener('click', function (e) {
+			e.stopPropagation();
+			dlOverlay.style.display = 'flex';
+		});
+		dlOverlay.addEventListener('click', function (e) {
+			if (e.target === dlOverlay) dlOverlay.style.display = 'none';
+		});
+	}
+	if (dlClose && dlOverlay) {
+		dlClose.addEventListener('click', function (e) {
+			e.stopPropagation();
+			dlOverlay.style.display = 'none';
+		});
+	}
+	function syncFsBodyClass() {
+		const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+		document.body.classList.toggle('pamana-in-fs', inFs);
+	}
+	document.addEventListener('fullscreenchange', syncFsBodyClass);
+	document.addEventListener('webkitfullscreenchange', syncFsBodyClass);
+	syncFsBodyClass();
 	const isTouchDevice = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
 		|| (navigator.maxTouchPoints > 0)
 		|| ('ontouchstart' in window);
@@ -543,17 +710,15 @@ function patchHtml() {
 			'\n' + MOBILE_META_BLOCK
 		);
 	}
-	if (!html.includes('#pamana-rotate-overlay')) {
-		html = html.replace('</style>', MOBILE_CSS_BLOCK + '\n\t\t</style>');
-	}
-	if (!html.includes('pamana-rotate-overlay')) {
-		html = html.replace('<script src="index.js"></script>', MOBILE_DOM_AND_LOADER);
-	} else if (!html.includes('pck_parts.json')) {
-		html = html.replace('<script src="index.js"></script>', MOBILE_DOM_AND_LOADER);
-	}
+	// Strip any prior PAMANA CSS/DOM injections so patch_web_build.mjs is 100% idempotent
+	html = html.replace(/\nhtml, body \{\s*width: 100%;[\s\S]*?(?=\n\t\t<\/style>)/, '');
+	html = html.replace(/\n\t\t<div id="pamana-rotate-overlay"[\s\S]*?<script src="index\.js"><\/script>/, '<script src="index.js"></script>');
+
+	html = html.replace('</style>', MOBILE_CSS_BLOCK + '\n\t\t</style>');
+	html = html.replace('<script src="index.js"></script>', MOBILE_DOM_AND_LOADER);
 
 	fs.writeFileSync(HTML_PATH, html, 'utf8');
-	console.log('[patch_web_build] Patched web_build/index.html with mobile UX & streaming chunked PCK loader.');
+	console.log('[patch_web_build] Patched web_build/index.html with mobile UX, Download/QR modal & streaming chunked PCK loader.');
 }
 
 splitPck();

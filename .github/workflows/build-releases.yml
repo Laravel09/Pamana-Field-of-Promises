@@ -1,0 +1,164 @@
+name: Build Multi-Device Downloads (Android APK, Windows, macOS, Linux)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag name (e.g. v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: '4.7.2'
+  GODOT_RELEASE: '4.7.2-stable'
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 for Godot Android APK signing
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Resolve release tag
+        id: tag
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            TAG="${{ github.event.inputs.release_tag }}"
+            if [[ -z "${TAG}" ]]; then TAG="v1.0.0"; fi
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Building PAMANA release ${TAG}"
+
+      - name: Download Godot 4.7.2 Linux binary and export templates
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/godot_bin
+          mkdir -p "${HOME}/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+
+          curl -fL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot_bin
+          GODOT_BIN="$(find /tmp/godot_bin -maxdepth 2 -type f -name 'Godot_v*' | head -n 1)"
+          chmod +x "${GODOT_BIN}"
+          sudo ln -sf "${GODOT_BIN}" /usr/local/bin/godot
+          godot --version
+
+          curl -fL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_export_templates.tpz" -o /tmp/templates.tpz
+          unzip -q /tmp/templates.tpz -d /tmp/templates_unpack
+          mv /tmp/templates_unpack/templates/* "${HOME}/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+          rm -rf /tmp/godot.zip /tmp/templates.tpz /tmp/templates_unpack
+          ls -lh "${HOME}/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+
+      - name: Configure Android SDK and release signing keystore
+        run: |
+          set -euo pipefail
+          KEYSTORE_PATH="${GITHUB_WORKSPACE}/pamana_release.keystore"
+          if [[ -n "${ANDROID_KEYSTORE_B64:-}" ]]; then
+            echo "${ANDROID_KEYSTORE_B64}" | base64 -d > "${KEYSTORE_PATH}"
+          else
+            keytool -genkeypair -v \
+              -keystore "${KEYSTORE_PATH}" \
+              -alias pamana \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass pamana_release_key \
+              -keypass pamana_release_key \
+              -dname "CN=PAMANA Fields of Promise, OU=Game, O=PAMANA, L=Manila, S=NCR, C=PH"
+          fi
+
+          ANDROID_SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "Using ANDROID_SDK=${ANDROID_SDK} and JAVA_HOME=${JAVA_HOME}"
+          mkdir -p "${HOME}/.config/godot"
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "pamana"\nexport/android/debug_keystore_pass = "pamana_release_key"\n' \
+            "${ANDROID_SDK}" "${JAVA_HOME}" "${KEYSTORE_PATH}" > "${HOME}/.config/godot/editor_settings-4.7.tres"
+          cat "${HOME}/.config/godot/editor_settings-4.7.tres"
+
+      - name: Import Godot project assets and class cache
+        run: |
+          set -euo pipefail
+          godot --headless --path . --import --quit || true
+          godot --headless --path . --import --quit
+
+      - name: Export Android APK
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          godot --headless --path . --export-release "Android" "dist/PAMANA-Fields-of-Promise-Android.apk"
+          ls -lh dist/PAMANA-Fields-of-Promise-Android.apk
+
+      - name: Export Windows PC build
+        run: |
+          set -euo pipefail
+          mkdir -p dist/windows
+          godot --headless --path . --export-release "Windows Desktop" "dist/windows/PAMANA-Fields-of-Promise.exe"
+          (cd dist/windows && zip -r -q ../PAMANA-Fields-of-Promise-Windows.zip .)
+          ls -lh dist/PAMANA-Fields-of-Promise-Windows.zip
+
+      - name: Export Linux PC build
+        run: |
+          set -euo pipefail
+          mkdir -p dist/linux
+          godot --headless --path . --export-release "Linux" "dist/linux/PAMANA-Fields-of-Promise.x86_64"
+          chmod +x dist/linux/PAMANA-Fields-of-Promise.x86_64
+          (cd dist/linux && zip -r -q ../PAMANA-Fields-of-Promise-Linux.zip .)
+          ls -lh dist/PAMANA-Fields-of-Promise-Linux.zip
+
+      - name: Export macOS build
+        run: |
+          set -euo pipefail
+          godot --headless --path . --export-release "macOS" "dist/PAMANA-Fields-of-Promise-macOS.zip"
+          ls -lh dist/PAMANA-Fields-of-Promise-macOS.zip
+
+      - name: Publish GitHub Release with all device downloads
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## PAMANA: Fields of Promise — Multi-Device Downloads"
+            echo ""
+            echo "Download and play **100% offline** on your device:"
+            echo ""
+            echo "- **Android Phones & Tablets:** Download \`PAMANA-Fields-of-Promise-Android.apk\`, tap the file, allow *\"Install unknown apps\"* if prompted, and play with built-in touch controls."
+            echo "- **Windows PC (64-bit):** Download \`PAMANA-Fields-of-Promise-Windows.zip\`, extract all files, and launch \`PAMANA-Fields-of-Promise.exe\`."
+            echo "- **macOS (Apple Silicon & Intel):** Download \`PAMANA-Fields-of-Promise-macOS.zip\`, unzip, and right-click -> **Open** on first launch."
+            echo "- **Linux (64-bit):** Download \`PAMANA-Fields-of-Promise-Linux.zip\`, extract, and run \`PAMANA-Fields-of-Promise.x86_64\`."
+            echo "- **iPhone / iPad (iOS):** Open the live Vercel web link in Safari -> tap **Share** -> **Add to Home Screen** for fullscreen mobile play with touch controls."
+            echo ""
+            echo "### Scan to Download"
+            echo "![Scan to Download PAMANA](https://raw.githubusercontent.com/Laravel09/Pamana-Field-of-Promises/main/docs/qr_download_releases.png)"
+          } > /tmp/release_notes.md
+
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            gh release upload "${RELEASE_TAG}" \
+              dist/PAMANA-Fields-of-Promise-Android.apk \
+              dist/PAMANA-Fields-of-Promise-Windows.zip \
+              dist/PAMANA-Fields-of-Promise-macOS.zip \
+              dist/PAMANA-Fields-of-Promise-Linux.zip \
+              --clobber
+          else
+            gh release create "${RELEASE_TAG}" \
+              dist/PAMANA-Fields-of-Promise-Android.apk \
+              dist/PAMANA-Fields-of-Promise-Windows.zip \
+              dist/PAMANA-Fields-of-Promise-macOS.zip \
+              dist/PAMANA-Fields-of-Promise-Linux.zip \
+              --title "PAMANA: Fields of Promise (${RELEASE_TAG})" \
+              --notes-file /tmp/release_notes.md
+          fi

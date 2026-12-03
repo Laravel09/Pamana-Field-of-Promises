@@ -9,7 +9,9 @@ mono_crash.*.json
 
 # Local builds & exported packages (allow web_build/ for Vercel HTML5 deploy)
 builds/
+dist/
 exports/
+*.keystore
 *.exe
 *.pck
 !web_build/*.pck
